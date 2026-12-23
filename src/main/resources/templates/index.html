@@ -1,11 +1,84 @@
 <!DOCTYPE html>
-<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<html lang="ko" xmlns:th="http://www.thymeleaf.org">
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Hello Render!</title>
+    <meta name="theme-color" content="#fbf7f0">
+    <title>한 끼의 발견 · AI 점심 메뉴 추천</title>
+    <link rel="stylesheet" th:href="@{/css/lunch.css}" href="/css/lunch.css">
+    <script th:src="@{/js/lunch.js}" src="/js/lunch.js" defer></script>
 </head>
 <body>
-    <h1 th:text="${message}">hello render!</h1>
+<header class="site-header">
+    <div class="shell header-inner">
+        <a class="brand" th:href="@{/}">
+            <span class="brand-icon" aria-hidden="true">🍚</span> 한 끼의 발견
+        </a>
+        <span class="powered">GPT-OSS 120B · Groq</span>
+    </div>
+</header>
+<main class="shell">
+    <section class="intro">
+        <p class="eyebrow">LUNCH PICK</p>
+        <h1>오늘 점심,<br><span>뭐 먹지?</span></h1>
+        <p class="intro-text">먹고 싶은 스타일을 골라 보세요. AI가 오늘의 점심 메뉴 세 가지를 추천해 드려요.</p>
+    </section>
+
+    <div class="workspace">
+        <section class="panel options" aria-labelledby="options-title">
+            <h2 id="options-title">오늘의 취향</h2>
+            <form th:action="@{/recommend}" action="/recommend" method="post" id="lunch-form">
+                <fieldset>
+                    <legend>음식 종류</legend>
+                    <div class="choices">
+                        <label class="choice" th:each="option : ${cuisines}">
+                            <input type="radio" name="cuisine" th:value="${option}" th:checked="${option == cuisine}">
+                            <span th:text="${option}">한식</span>
+                        </label>
+                    </div>
+                </fieldset>
+                <fieldset>
+                    <legend>어떤 메뉴가 당기나요?</legend>
+                    <div class="choices">
+                        <label class="choice" th:each="option : ${moods}">
+                            <input type="radio" name="mood" th:value="${option}" th:checked="${option == mood}">
+                            <span th:text="${option}">든든하게</span>
+                        </label>
+                    </div>
+                </fieldset>
+                <button class="primary-button" id="recommend-button" type="submit" th:disabled="${!configured}">
+                    <span id="button-text" th:text="${#lists.isEmpty(menus) ? 'AI 메뉴 추천받기' : '다시 추천받기'}">AI 메뉴 추천받기</span>
+                    <span class="button-arrow" aria-hidden="true">→</span>
+                </button>
+                <p class="loading-note" id="loading-note" role="status" hidden>AI가 메뉴를 고르고 있어요. 잠시만 기다려 주세요.</p>
+            </form>
+            <p class="notice" th:if="${!configured}" role="status">서버에 GROQ_API_KEY를 설정하면 추천 기능을 사용할 수 있어요.</p>
+        </section>
+
+        <section class="panel results" aria-labelledby="results-title" aria-live="polite">
+            <h2 id="results-title">오늘의 추천 메뉴</h2>
+
+            <div class="notice error" th:if="${error != null}" role="alert" th:text="${error}">다시 추천해 주세요.</div>
+
+            <div class="empty" th:if="${#lists.isEmpty(menus) and error == null}">
+                <span class="empty-icon" aria-hidden="true">🍽️</span>
+                <h3>맛있는 고민, 대신 해 드릴게요.</h3>
+                <p>취향을 선택하고 추천 버튼을 눌러 보세요.</p>
+            </div>
+
+            <div class="menu-list" th:if="${!#lists.isEmpty(menus)}">
+                <article class="menu" th:each="menu : ${menus}">
+                    <div class="menu-icon" aria-hidden="true">🍴</div>
+                    <div>
+                        <h3 th:text="${menu.name()}">메뉴 이름</h3>
+                        <p th:text="${menu.description()}">메뉴 설명</p>
+                        <p class="reason"><strong>추천 이유</strong> <span th:text="${menu.reason()}">추천 이유</span></p>
+                    </div>
+                </article>
+            </div>
+        </section>
+    </div>
+</main>
+<footer class="shell footer">Spring Boot · Thymeleaf · Groq API</footer>
 </body>
 </html>
