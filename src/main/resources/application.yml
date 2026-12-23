@@ -1,0 +1,7 @@
+spring:
+  application:
+    name: render-spring-ai
+
+server:
+  address: 0.0.0.0
+  port: ${PORT:8080}
